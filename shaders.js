@@ -123,8 +123,8 @@ void main() {
 
     // Rubber pyramids line the lower wall, under a wooden rail.
     vec3 along = vec3(abs(n.y), abs(n.x), 0.0);
-    float rubber = 1.0 - smoothstep(3.55, 3.65, vWorld.z);
-    vec2 cell = fract(vec2(dot(vWorld, along), vWorld.z) / 0.9) - 0.5;
+    float rubber = 1.0 - smoothstep(4.45, 4.55, vWorld.z);
+    vec2 cell = fract(vec2(dot(vWorld, along), vWorld.z) / 1.125) - 0.5;
     vec3 slope = abs(cell.x) > abs(cell.y) ? along * sign(cell.x) : vec3(0.0, 0.0, sign(cell.y));
     n = normalize(n + 0.45 * rubber * slope);
     vec3 base = mix(vec3(0.50, 0.29, 0.15), vec3(0.10, 0.30, 0.22), rubber);

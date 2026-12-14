@@ -1,6 +1,6 @@
-const DEPTH = 6;                 // box depth
-const RIM = 18;                  // camera height above the rim
-const HALF = 8;                  // half extent of the box along the shorter viewport side
+const DEPTH = 7.5;                 // box depth
+const RIM = 22.5;                  // camera height above the rim
+const HALF = 10;                  // half extent of the box along the shorter viewport side
 
 const canvas = document.getElementById('scene');
 const gl = canvas.getContext('webgl', { antialias: true });

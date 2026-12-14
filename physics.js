@@ -2,7 +2,7 @@
 
 const ROUND = 0.22;              // die corner radius, shared with mesh and shaders
 const CORE = 1 - ROUND;          // a die is a box of this half-size inflated by ROUND
-const GRAVITY = 45, DT = 1 / 240, ITERATIONS = 10;
+const GRAVITY = 45, DT = 1 / 480, ITERATIONS = 10;
 const INV_INERTIA = 1.5;         // a cube's inertia is the same about every axis: 2/3
 const FLOOR = { material: 'floor', bounce: 0.45, friction: 0.45 };
 const SLIPPERY = { material: 'floor', bounce: 0, friction: 0.02 };  // floor under a die that needs to drop flat
@@ -181,13 +181,13 @@ function topple(d) {
     if (d.slip > 2) addScaled(d.vel, [-Math.sign(d.pos[0]), -Math.sign(d.pos[1]), 2], 5);
 }
 
-// Toss both dice from just above the near wall's side of the box toward the far wall.
+// Toss both dice from above the rim on the near side of the box, toward the far wall.
 function throwDice() {
-    const x = random(-1.5, 1.5), drift = random(-12, 12);
+    const x = random(-1.5, 1.5), drift = random(-15, 15);
     dice.forEach((d, i) => {
-        d.pos = [x + (i ? 1.8 : -1.8), 2.2 - box.y, random(4, 5)];
-        d.vel = [drift + random(-2, 2), random(28, 40), random(-6, 2)];
-        d.spin = [random(-28, 28), random(-28, 28), random(-28, 28)];
+        d.pos = [x + (i ? 1.8 : -1.8), 2.2 - box.y, random(9, 11)];
+        d.vel = [drift + random(-2, 2), random(42, 56), random(-12, 0)];
+        d.spin = [random(-36, 36), random(-36, 36), random(-36, 36)];
         // Uniformly random orientation (Shoemake).
         const u = Math.random(), s = random(0, 2 * Math.PI), t = random(0, 2 * Math.PI);
         d.q = [Math.sqrt(1 - u) * Math.sin(s), Math.sqrt(1 - u) * Math.cos(s),
