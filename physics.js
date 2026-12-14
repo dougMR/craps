@@ -146,6 +146,13 @@ function upAxis(d) {
         .reduce((best, axis) => Math.abs(axis[2]) > Math.abs(best[2]) ? axis : best);
 }
 
+// The number showing on top. Axes +x, +y, +z carry 1, 2, 3 and their opposites 6, 5, 4.
+function topFace(d) {
+    const heights = [d.rot[2], d.rot[5], d.rot[8]];
+    const i = heights.reduce((m, h, k) => Math.abs(h) > Math.abs(heights[m]) ? k : m, 0);
+    return heights[i] > 0 ? i + 1 : 6 - i;
+}
+
 // A die can stall balanced on an edge or leaning on a wall. Let it slide, and tip it toward flat.
 // If that keeps failing it is jammed, so knock it up and toward the middle.
 function topple(d) {

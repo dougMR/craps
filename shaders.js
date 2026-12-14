@@ -105,16 +105,30 @@ float shadow(vec3 p) {
 
 void main() {
     vec3 n = normalize(vNormal);
-    vec3 base = n.z > 0.5 ? vec3(0.13, 0.50, 0.34) : vec3(0.50, 0.29, 0.15);
+    bool isFloor = n.z > 0.5;
 
     // Darken the seams, and the surface right around each die.
     vec3 gap = vec3(uBox.xy - abs(vWorld.xy), vWorld.z) + abs(n) * 9.0;
     float seam = min(gap.x, min(gap.y, gap.z));
-    float ao = mix(0.6, 1.0, smoothstep(0.0, 1.6, seam));
+    float ao = mix(isFloor ? 0.75 : 0.6, 1.0, smoothstep(0.0, 1.6, seam));
     ao *= mix(0.65, 1.0, smoothstep(0.0, 0.7, diceDistance(vWorld)));
+    float lit = shadow(vWorld + n * 0.01);
 
-    float diffuse = max(dot(n, LIGHT), 0.0) * shadow(vWorld + n * 0.01);
-    gl_FragColor = vec4(base * ao * (0.45 + 0.75 * diffuse), 1.0);
+    // The felt is HTML behind the canvas, so the floor only lays shade over it.
+    if (isFloor) {
+        float shade = ao * mix(0.43, 1.0, lit);
+        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - shade);
+        return;
+    }
+
+    // Rubber pyramids line the lower wall, under a wooden rail.
+    vec3 along = vec3(abs(n.y), abs(n.x), 0.0);
+    float rubber = 1.0 - smoothstep(3.55, 3.65, vWorld.z);
+    vec2 cell = fract(vec2(dot(vWorld, along), vWorld.z) / 0.9) - 0.5;
+    vec3 slope = abs(cell.x) > abs(cell.y) ? along * sign(cell.x) : vec3(0.0, 0.0, sign(cell.y));
+    n = normalize(n + 0.45 * rubber * slope);
+    vec3 base = mix(vec3(0.50, 0.29, 0.15), vec3(0.10, 0.30, 0.22), rubber);
+    gl_FragColor = vec4(base * ao * (0.45 + 0.75 * max(dot(n, LIGHT), 0.0) * lit), 1.0);
 }
 `,
 };

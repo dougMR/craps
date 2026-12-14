@@ -3,30 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dice</title>
-    <style>
-        body { margin: 0; overflow: hidden; color: #fff; background: #14523a; font: 1rem system-ui, sans-serif; }
-        canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
-        /* The near wall fills the bottom 12.5% of the viewport; centre the button on it, clear of the floor. */
-        #throw {
-            position: fixed; left: 50%; bottom: 6.25%; transform: translate(-50%, 50%);
-            padding: 0.6em 1.8em; border: 0; border-radius: 99px;
-            font: 600 1.05rem system-ui, sans-serif; color: #2b1608; background: #f4e3bd;
-            box-shadow: 0 2px 6px #0008; cursor: pointer; touch-action: manipulation;
-        }
-        #throw:hover { background: #fff3d6; }
-        #throw:active { background: #dcc798; }
-        #throw:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-        #error { position: fixed; inset: 0; margin: auto; height: 1.5em; text-align: center; }
-    </style>
+    <title>Craps</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <canvas id="scene" role="img" aria-label="Two dice in an open box, seen from above"></canvas>
-    <button id="throw" type="button">Throw</button>
-    <p id="error" hidden>This page needs WebGL, which is unavailable in this browser.</p>
+    <main id="table">
+        <!-- The felt is the box floor. It sits under the canvas, which draws only walls, dice and shadows. -->
+        <div id="felt">
+            <button type="button" class="bet number" data-bet="place4"><b>4</b><small>9 to 5</small></button>
+            <button type="button" class="bet number" data-bet="place5"><b>5</b><small>7 to 5</small></button>
+            <button type="button" class="bet number" data-bet="place6"><b>Six</b><small>7 to 6</small></button>
+            <button type="button" class="bet number" data-bet="place8"><b>8</b><small>7 to 6</small></button>
+            <button type="button" class="bet number" data-bet="place9"><b>Nine</b><small>7 to 5</small></button>
+            <button type="button" class="bet number" data-bet="place10"><b>10</b><small>9 to 5</small></button>
+            <button type="button" class="bet field" data-bet="field">
+                <b>Field</b><small>2 · 3 · 4 · 9 · 10 · 11 · 12<br>2 pays double, 12 pays triple</small>
+            </button>
+            <button type="button" class="bet dont" data-bet="dontPass"><b>Don't Pass</b><small>Bar 12</small></button>
+            <button type="button" class="bet pass" data-bet="pass"><b>Pass Line</b></button>
+            <span id="puck" aria-hidden="true"></span>
+        </div>
+
+        <canvas id="scene" role="img" aria-label="Two dice on a craps table, seen from above"></canvas>
+
+        <div class="rail top">
+            <span>Bankroll <b id="bankroll"></b></span>
+            <p id="message" role="status"></p>
+            <span>Bets <b id="staked"></b></span>
+        </div>
+        <div class="rail bottom">
+            <fieldset id="chips">
+                <legend>Chip to bet with</legend>
+                <label><input type="radio" name="chip" value="1"><span class="chip c1">1</span></label>
+                <label><input type="radio" name="chip" value="5" checked><span class="chip c5">5</span></label>
+                <label><input type="radio" name="chip" value="25"><span class="chip c25">25</span></label>
+                <label><input type="radio" name="chip" value="100"><span class="chip c100">100</span></label>
+                <label><input type="radio" name="chip" value="0" aria-label="Remove bets"><span class="chip remove" title="Remove bets">✕</span></label>
+            </fieldset>
+            <button id="throw" type="button">Throw</button>
+        </div>
+        <p id="error" hidden>This page needs WebGL, which is unavailable in this browser.</p>
+    </main>
 
     <script src="shaders.js"></script>
     <script src="physics.js"></script>
     <script src="render.js"></script>
+    <script src="craps.js"></script>
+    <script src="table.js"></script>
 </body>
 </html>

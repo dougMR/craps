@@ -1,14 +1,14 @@
 const DEPTH = 6;                 // box depth
 const RIM = 18;                  // camera height above the rim
-const HALF = 6;                  // half extent of the box along the shorter viewport side
+const HALF = 8;                  // half extent of the box along the shorter viewport side
 
 const canvas = document.getElementById('scene');
-const button = document.getElementById('throw');
-const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+const gl = canvas.getContext('webgl', { antialias: true });
+let roll;                        // roll(done) throws the dice, then calls done([a, b]) once they rest
 if (gl) start();
 else {
     document.getElementById('error').hidden = false;
-    button.hidden = true;
+    for (const el of document.querySelectorAll('#felt, .rail')) el.hidden = true;
 }
 
 // Rounded cube: subdivide each face, then pull points onto a radius-ROUND shell.
@@ -127,7 +127,7 @@ function start() {
     }
 
     // Runs only while the dice are moving.
-    let last = 0, owed = 0, queued = false;
+    let last = 0, owed = 0, queued = false, onRest = null;
     function frame(now) {
         owed += Math.min((now - last) / 1000, 0.05);   // no jump after a hidden tab
         last = now;
@@ -135,6 +135,11 @@ function start() {
         render();
         queued = moving;
         if (moving) requestAnimationFrame(frame);
+        else if (onRest) {
+            const done = onRest;
+            onRest = null;
+            done(dice.map(topFace));
+        }
     }
     function run() {
         // Reduced motion: skip the animation and show where the dice land.
@@ -155,6 +160,6 @@ function start() {
         run();
     }
     addEventListener('resize', resize);
-    button.addEventListener('click', () => { throwDice(); run(); });
+    roll = done => { onRest = done; throwDice(); run(); };
     resize();
 }
