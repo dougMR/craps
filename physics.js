@@ -4,10 +4,10 @@ const ROUND = 0.22;              // die corner radius, shared with mesh and shad
 const CORE = 1 - ROUND;          // a die is a box of this half-size inflated by ROUND
 const GRAVITY = 45, DT = 1 / 240, ITERATIONS = 10;
 const INV_INERTIA = 1.5;         // a cube's inertia is the same about every axis: 2/3
-const FLOOR = { bounce: 0.45, friction: 0.45 };
-const SLIPPERY = { bounce: 0, friction: 0.02 };  // floor under a die that needs to drop flat
-const WALL = { bounce: 0.5, friction: 0.1 };    // slippery, so dice don't rest leaning
-const DIE = { bounce: 0.4, friction: 0.1 };
+const FLOOR = { material: 'floor', bounce: 0.45, friction: 0.45 };
+const SLIPPERY = { material: 'floor', bounce: 0, friction: 0.02 };  // floor under a die that needs to drop flat
+const WALL = { material: 'wall', bounce: 0.5, friction: 0.1 };    // slippery, so dice don't rest leaning
+const DIE = { material: 'die', bounce: 0.4, friction: 0.1 };
 
 const box = { x: 6, y: 6 };      // half extents of the floor; set from the viewport
 const dice = [
@@ -16,6 +16,11 @@ const dice = [
 ];
 for (const d of dice) { d.vel = [0, 0, 0]; d.spin = [0, 0, 0]; d.slip = 0; d.rot = toMatrix(d.q); }
 let quiet = 0, moving = false;
+
+// What the dice sound like, for sounds.js: each collision, and the top speed of a die in contact with
+// the felt. Both build up over steps until render.js reads and clears them, once per frame.
+const AUDIBLE = 1.5;             // slower impacts are just dice resting
+let impacts = [], rollSpeed = 0, time = 0;
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -55,8 +60,8 @@ function contact(a, b, c, n, depth, surface) {
         const k = 1 + INV_INERTIA * dot(ta, ta) + (b ? 1 + INV_INERTIA * dot(tb, tb) : 0);
         return { dir, ta, tb, mass: 1 / k, impulse: 0 };
     });
-    const result = { a, b, axes, friction: surface.friction, target: 0 };
-    const approach = speedAlong(result, axes[0]);
+    const result = { a, b, axes, material: surface.material, friction: surface.friction, target: 0 };
+    const approach = result.approach = speedAlong(result, axes[0]);
     result.target = Math.max(approach < -1.5 ? -surface.bounce * approach : 0,
                              Math.min(2, Math.max(0, depth - 0.005) * 0.15 / DT));
     return result;
@@ -113,6 +118,7 @@ function step() {
         d.spin = d.spin.map(v => v * (1 - 0.4 * DT));
     }
     const contacts = findContacts();
+    listen(contacts);
     for (let i = 0; i < ITERATIONS; i++) for (const c of contacts) {
         const [normal, ...tangents] = c.axes;
         push(c, normal, Math.max(0, normal.impulse + (c.target - speedAlong(c, normal)) * normal.mass));
@@ -138,6 +144,19 @@ function step() {
         if (tilted.length) quiet = 0;
         else moving = false;
     }
+}
+
+// Record the hardest hit per die and material, before the solver cancels its speed.
+function listen(contacts) {
+    const hardest = {};
+    time += DT;
+    for (const { a, material, approach } of contacts) {
+        const key = material + (material === 'die' ? '' : dice.indexOf(a));
+        if (-approach > (hardest[key]?.speed ?? AUDIBLE))
+            hardest[key] = { die: dice.indexOf(a), material, speed: -approach, pan: a.pos[0] / box.x, time };
+        if (material === 'floor') rollSpeed = Math.max(rollSpeed, Math.hypot(a.vel[0], a.vel[1]));
+    }
+    impacts.push(...Object.values(hardest));
 }
 
 // The die axis closest to vertical, in world space.

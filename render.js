@@ -132,6 +132,10 @@ function start() {
         owed += Math.min((now - last) / 1000, 0.05);   // no jump after a hidden tab
         last = now;
         for (; owed >= DT && moving; owed -= DT) step();
+        sound.play(impacts);
+        sound.roll(rollSpeed);
+        impacts = [];
+        rollSpeed = 0;
         render();
         queued = moving;
         if (moving) requestAnimationFrame(frame);
@@ -143,7 +147,11 @@ function start() {
     }
     function run() {
         // Reduced motion: skip the animation and show where the dice land.
-        if (still.matches) for (let i = 0; i < 20 / DT && moving; i++) step();
+        if (still.matches) {
+            for (let i = 0; i < 20 / DT && moving; i++) step();
+            impacts = impacts.slice(-1);   // one soft landing sound, not every bounce at once
+            rollSpeed = 0;
+        }
         if (queued) return;
         queued = true;
         last = performance.now();

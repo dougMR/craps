@@ -61,6 +61,8 @@ body { margin: 0; overflow: hidden; color: #fff; background: #14523a; font: 1rem
 .rail span { white-space: nowrap; }
 .rail.bottom { bottom: 0; }
 #message { margin: 0; flex: 0 1 34rem; text-align: center; font-weight: 600; font-size: clamp(0.85rem, 2.6vmin, 1.15rem); }
+#mute { padding: 0.2em; border: 0; border-radius: 6px; background: none; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+#mute:focus-visible { outline: 3px solid #fff; }
 #bankroll, #staked { font-variant-numeric: tabular-nums; }
 #chips { display: flex; gap: clamp(0.4rem, 1.5vw, 0.9rem); margin: 0; padding: 0; border: 0; text-shadow: none; }
 #chips legend, #chips input { position: absolute; opacity: 0; pointer-events: none; }

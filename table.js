@@ -36,6 +36,7 @@ if (gl) {
     $('felt').addEventListener('click', event => {
         const button = event.target.closest('.bet');
         if (!button || rolling) return;
+        sound.unlock();             // audio takes a moment to start, so do it before the first throw
         const chip = Number(document.querySelector('[name="chip"]:checked').value);
         const bet = button.dataset.bet;
         const refused = chip ? addBet(game, bet, chip) : removeBet(game, bet);
@@ -51,6 +52,7 @@ if (gl) {
             return update();
         }
         rolling = true;
+        sound.unlock();
         say('No more bets.');
         update();
         roll(([a, b]) => {
@@ -60,6 +62,13 @@ if (gl) {
             say(`${a} + ${b}: ${call} ${result}${broke() ? ' You are out of chips.' : ''}`);
             update();
         });
+    });
+
+    $('mute').addEventListener('click', ({ currentTarget: button }) => {
+        const muted = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', muted);
+        button.textContent = muted ? '🔇' : '🔊';
+        sound.setMuted(muted);
     });
 
     say('Come-out roll. Place your bets.');
