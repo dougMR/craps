@@ -2,7 +2,8 @@
 
 const ROUND = 0.22;              // die corner radius, shared with mesh and shaders
 const CORE = 1 - ROUND;          // a die is a box of this half-size inflated by ROUND
-const GRAVITY = 45, DT = 1 / 480, ITERATIONS = 10;
+const GRAVITY = 50, DT = 1 / 720, ITERATIONS = 10;
+const CEILING = 14;               // highest a bounce can carry a die; the camera is at 30
 const INV_INERTIA = 1.5;         // a cube's inertia is the same about every axis: 2/3
 const FLOOR = { material: 'floor', bounce: 0.45, friction: 0.45 };
 const SLIPPERY = { material: 'floor', bounce: 0, friction: 0.02 };  // floor under a die that needs to drop flat
@@ -128,6 +129,7 @@ function step() {
     }
     let energy = 0;
     for (const d of dice) {
+        d.vel[2] = Math.min(d.vel[2], Math.sqrt(2 * GRAVITY * Math.max(0, CEILING - d.pos[2])));
         addScaled(d.pos, d.vel, DT);
         const [x, y, z, w] = d.q, [a, b, c] = d.spin, h = DT / 2;
         const q = [x + h * (a * w + b * z - c * y), y + h * (b * w + c * x - a * z),
@@ -181,13 +183,21 @@ function topple(d) {
     if (d.slip > 2) addScaled(d.vel, [-Math.sign(d.pos[0]), -Math.sign(d.pos[1]), 2], 5);
 }
 
-// Toss both dice from above the rim on the near side of the box, toward the far wall.
+// Toss both dice from above the rim on the near side of the box. Each is aimed at a spot on the far
+// wall and launched at the velocity that carries it there, so both always hit it before the floor.
+// They stay at least 3.6 apart on the way, too far to touch, and clear of the side walls.
 function throwDice() {
-    const x = random(-1.5, 1.5), drift = random(-15, 15);
+    const room = box.x - 4.6;        // how far off centre the pair can aim
+    const x = random(-1.5, 1.5), aim = Math.max(-room, Math.min(room, x + random(-6, 6)));
+    // Seconds in the air, shared so neither die rebounds into the other. Tall boxes get a faster throw.
+    const flight = Math.min(0.67, (2 * box.y - 3.2) / random(71, 90));
     dice.forEach((d, i) => {
-        d.pos = [x + (i ? 1.8 : -1.8), 2.2 - box.y, random(9, 11)];
-        d.vel = [drift + random(-2, 2), random(42, 56), random(-12, 0)];
-        d.spin = [random(-36, 36), random(-36, 36), random(-36, 36)];
+        const side = i ? 1 : -1;
+        d.pos = [x + side * 1.8, 2.2 - box.y, random(9, 11)];
+        const target = [aim + side * random(1.8, 2.8), box.y - 1, random(2.5, 6)];
+        const [dx, dy, dz] = sub(target, d.pos);
+        d.vel = [dx / flight, dy / flight, dz / flight + GRAVITY * flight / 2];
+        d.spin = [random(-56, 56), random(-56, 56), random(-56, 56)];
         // Uniformly random orientation (Shoemake).
         const u = Math.random(), s = random(0, 2 * Math.PI), t = random(0, 2 * Math.PI);
         d.q = [Math.sqrt(1 - u) * Math.sin(s), Math.sqrt(1 - u) * Math.cos(s),

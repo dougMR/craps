@@ -15,7 +15,7 @@ const sound = (() => {
     };
     // Keep some energy in 200-450 Hz: laptop speakers reproduce little below that.
     const VOLUME = 1.5;
-    const FULL_SPEED = 25;           // impact speed that plays at full volume
+    const FULL_SPEED = 27;           // impact speed that plays at full volume
     const REPEAT = 0.06;             // seconds in which a weaker hit by the same die is masked
     const VARIANTS = 8;              // recordings per material, so repeats are not identical
 
