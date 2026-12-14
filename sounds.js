@@ -38,8 +38,7 @@ const sound = (() => {
         master = ctx.createGain();
         master.gain.value = muted ? 0 : VOLUME;
         master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
-        for (const name in MATERIALS)
-            recordings[name] = Array.from({ length: VARIANTS }, () => record(MATERIALS[name]));
+        recordAll();
 
         // A looping low rumble for dice moving over felt; silent until roll() raises it.
         const loop = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
@@ -53,6 +52,11 @@ const sound = (() => {
         rumble.gain.value = 0;
         loop.connect(filter).connect(rumble).connect(master);
         loop.start();
+    }
+
+    function recordAll() {
+        for (const name in MATERIALS)
+            recordings[name] = Array.from({ length: VARIANTS }, () => record(MATERIALS[name]));
     }
 
     // Compute one full-strength hit.
@@ -120,5 +124,6 @@ const sound = (() => {
         if (ctx) master.gain.value = muted ? 0 : VOLUME;
     }
 
-    return { unlock, play, roll, setMuted };
+    // MATERIALS and recordAll are for tune.html, which edits the sounds live.
+    return { unlock, play, roll, setMuted, MATERIALS, recordAll };
 })();
