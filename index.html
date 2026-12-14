@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice</title>
+    <style>
+        body { margin: 0; overflow: hidden; color: #fff; background: #14523a; font: 1rem system-ui, sans-serif; }
+        canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+        /* The near wall fills the bottom 12.5% of the viewport; centre the button on it, clear of the floor. */
+        #throw {
+            position: fixed; left: 50%; bottom: 6.25%; transform: translate(-50%, 50%);
+            padding: 0.6em 1.8em; border: 0; border-radius: 99px;
+            font: 600 1.05rem system-ui, sans-serif; color: #2b1608; background: #f4e3bd;
+            box-shadow: 0 2px 6px #0008; cursor: pointer; touch-action: manipulation;
+        }
+        #throw:hover { background: #fff3d6; }
+        #throw:active { background: #dcc798; }
+        #throw:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        #error { position: fixed; inset: 0; margin: auto; height: 1.5em; text-align: center; }
+    </style>
+</head>
+<body>
+    <canvas id="scene" role="img" aria-label="Two dice in an open box, seen from above"></canvas>
+    <button id="throw" type="button">Throw</button>
+    <p id="error" hidden>This page needs WebGL, which is unavailable in this browser.</p>
+
+    <script src="shaders.js"></script>
+    <script src="physics.js"></script>
+    <script src="render.js"></script>
+</body>
+</html>
