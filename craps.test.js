@@ -7,8 +7,8 @@ const path = require('node:path');
 
 // craps.js is a plain browser script, so evaluate it and hand back the functions under test.
 const source = fs.readFileSync(path.join(__dirname, 'craps.js'), 'utf8');
-const { newGame, totalBets, addBet, removeBet, settleRoll } =
-    new Function(source + '; return { newGame, totalBets, addBet, removeBet, settleRoll };')();
+const { newGame, totalBets, addBet, removeChip, settleRoll } =
+    new Function(source + '; return { newGame, totalBets, addBet, removeChip, settleRoll };')();
 
 const TOTALS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const ways = total => 6 - Math.abs(7 - total);          // out of 36
@@ -86,16 +86,35 @@ test('line bets lock while a point is on', () => {
     settleRoll(game, 6);
     assert.ok(addBet(game, 'pass', 5));
     assert.ok(addBet(game, 'dontPass', 5));
-    assert.ok(removeBet(game, 'pass'));
+    assert.ok(removeChip(game, 'pass'));
     assert.strictEqual(game.bets.pass, 5);
     assert.strictEqual(game.bets.dontPass, 0);
 });
 
-test('bets cannot exceed the bankroll, and removed bets are refunded', () => {
+test('chips come back one at a time, last one first', () => {
+    const game = newGame(), start = game.bankroll;
+    for (const chip of [25, 5, 5]) addBet(game, 'field', chip);
+    for (const left of [30, 25, 0, 0]) {
+        assert.strictEqual(removeChip(game, 'field'), null);
+        assert.strictEqual(game.bets.field, left);
+        assert.strictEqual(game.bankroll, start - left);
+    }
+});
+
+test('chips from a lost bet cannot be taken back', () => {
+    const game = gameWith('field', 5);
+    settleRoll(game, 7);
+    const after = game.bankroll;
+    removeChip(game, 'field');
+    assert.strictEqual(game.bankroll, after);
+    assert.strictEqual(game.bets.field, 0);
+});
+
+test('bets cannot exceed the bankroll, and removed chips are refunded', () => {
     const game = newGame(), start = game.bankroll;
     assert.ok(addBet(game, 'field', start + 1));
     assert.strictEqual(game.bankroll, start);
     addBet(game, 'field', 5);
-    assert.strictEqual(removeBet(game, 'field'), null);
+    assert.strictEqual(removeChip(game, 'field'), null);
     assert.strictEqual(game.bankroll, start);
 });

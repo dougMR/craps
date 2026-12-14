@@ -39,10 +39,22 @@ if (gl) {
         sound.unlock();             // audio takes a moment to start, so do it before the first throw
         const chip = Number(document.querySelector('[name="chip"]:checked').value);
         const bet = button.dataset.bet;
-        const refused = chip ? addBet(game, bet, chip) : removeBet(game, bet);
+        const refused = chip ? addBet(game, bet, chip) : removeChip(game, bet);
         if (refused) say(refused);
         update();
     });
+    // Right-click takes back the last chip without switching away from the chip in use.
+    $('felt').addEventListener('contextmenu', event => {
+        const button = event.target.closest('.bet');
+        if (!button) return;
+        event.preventDefault();
+        if (rolling) return;
+        const refused = removeChip(game, button.dataset.bet);
+        if (refused) say(refused);
+        update();
+    });
+    document.querySelector('[name="chip"][value="0"]').addEventListener('change', () =>
+        say('Click a bet to take back its last chip. Right-click works any time.'));
 
     throwButton.addEventListener('click', () => {
         if (rolling) return;
