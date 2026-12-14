@@ -157,11 +157,11 @@ function topple(d) {
 
 // Toss both dice from just above the near wall's side of the box toward the far wall.
 function throwDice() {
-    const x = random(-1.5, 1.5), drift = random(-6, 6);
+    const x = random(-1.5, 1.5), drift = random(-12, 12);
     dice.forEach((d, i) => {
         d.pos = [x + (i ? 1.8 : -1.8), 2.2 - box.y, random(4, 5)];
-        d.vel = [drift + random(-2, 2), random(14, 22), random(-4, 2)];
-        d.spin = [random(-16, 16), random(-16, 16), random(-16, 16)];
+        d.vel = [drift + random(-2, 2), random(28, 40), random(-6, 2)];
+        d.spin = [random(-28, 28), random(-28, 28), random(-28, 28)];
         // Uniformly random orientation (Shoemake).
         const u = Math.random(), s = random(0, 2 * Math.PI), t = random(0, 2 * Math.PI);
         d.q = [Math.sqrt(1 - u) * Math.sin(s), Math.sqrt(1 - u) * Math.cos(s),
